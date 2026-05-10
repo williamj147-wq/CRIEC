@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CRIEC — Dashboard de Redes</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500;600&display=swap');
+
+:root {
+  --bg:        #f5f2ec;
+  --bg2:       #ede9e0;
+  --ink:       #1a1612;
+  --ink2:      #4a4540;
+  --ink3:      #9a948c;
+  --rule:      #d8d2c8;
+  --white:     #ffffff;
+
+  /* Institution palette */
+  --ufrgs:    #1a4b8c;
+  --ufpel:    #1a7a4a;
+  --furg:     #8c3a1a;
+  --cnpuv:    #7a5a10;
+  --uni:      #5a1a8c;
+
+  /* Region palette */
+  --c-metro:  #1a4b8c;
+  --c-sul:    #1a7a4a;
+  --c-central:#8c6a1a;
+  --c-litoral:#1a7a7a;
+  --c-vales:  #6a3a8c;
+  --c-fronteira:#8c3a1a;
+  --c-campanha:#5a6a1a;
+  --c-serra:  #8c1a5a;
+  --c-norte:  #1a5a8c;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  font-family: 'DM Sans', sans-serif;
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* ── PAGE ── */
+.page {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 40px 40px 80px;
+}
+
+/* ── MASTHEAD ── */
+.masthead {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  border-bottom: 2px solid var(--ink);
+  padding-bottom: 20px;
+  margin-bottom: 32px;
+  gap: 24px;
+}
+
+.masthead-left {}
+
+.eyebrow {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  color: var(--ink3);
+  margin-bottom: 8px;
+}
+
+h1 {
+  font-family: 'DM Serif Display', serif;
+  font-size: clamp(1.8rem, 3.5vw, 2.8rem);
+  font-weight: 400;
+  line-height: 1.1;
+  color: var(--ink);
+  margin-bottom: 6px;
+}
+
+.headline-em {
+  font-style: italic;
+  color: var(--ufrgs);
+}
+
+.masthead-sub {
+  font-size: 12px;
+  color: var(--ink3);
+  font-family: 'DM Mono', monospace;
+  letter-spacing: 0.5px;
+}
+
+.kpi-row {
+  display: flex;
+  gap: 24px;
+  align-items: flex-end;
+}
+
+.kpi {
+  text-align: right;
+}
+
+.kpi-num {
+  font-family: 'DM Serif Display', serif;
+  font-size: 2.2rem;
+  line-height: 1;
+  color: var(--ink);
+}
+
+.kpi-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--ink3);
+  margin-top: 2px;
+}
+
+/* ── TWO-COLUMN LAYOUT ── */
+.main-grid {
+  display: grid;
+  grid-template-columns: 1fr 300px;
+  gap: 32px;
+  align-items: start;
+}
+
+/* ── SECTION TITLES ── */
+.section-title {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  color: var(--ink3);
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--rule);
+  margin-bottom: 16px;
+}
+
+/* ── PROJECT CARDS ── */
+.projects-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.card {
+  background: var(--white);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  padding: 16px 18px;
+  display: grid;
+  grid-template-columns: 36px 1fr auto;
+  gap: 0 16px;
+  align-items: start;
+  transition: box-shadow .15s, transform .15s;
+  cursor: default;
+  border-left: 4px solid transparent;
+}
+
+.card:hover {
+  box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+  transform: translateX(2px);
+}
+
+.card-num {
+  font-family: 'DM Serif Display', serif;
+  font-size: 1.5rem;
+  color: var(--rule);
+  line-height: 1;
+  padding-top: 2px;
+  font-style: italic;
+}
+
+.card-body {}
+
+.card-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 3px;
+  line-height: 1.35;
+}
+
+.card-full-title {
+  font-size: 11px;
+  color: var(--ink2);
+  margin-bottom: 8px;
+  line-height: 1.4;
+}
+
+.card-proponente {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  color: var(--ink3);
+  margin-bottom: 10px;
+}
+
+.card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  align-items: center;
+}
+
+/* Institution badge */
+.inst-badge {
+  font-family: 'DM Mono', monospace;
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 0.5px;
+  padding: 3px 8px;
+  border-radius: 3px;
+  color: white;
+}
+
+/* Region pill */
+.reg-pill {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  padding: 2px 7px;
+  border-radius: 10px;
+  border: 1px solid currentColor;
+  line-height: 1.4;
+}
+
+/* ICT tags */
+.ict-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 6px;
+}
+
+.ict-tag {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  padding: 2px 6px;
+  background: var(--bg2);
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  color: var(--ink2);
+}
+
+/* right column of card for exec */
+.card-exec {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  padding-top: 2px;
+  min-width: 70px;
+}
+
+/* ── SIDEBAR ── */
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+/* ── REGION MAP TABLE ── */
+.region-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.region-table tr {
+  border-bottom: 1px solid var(--rule);
+}
+
+.region-table tr:last-child {
+  border-bottom: none;
+}
+
+.region-table td {
+  padding: 9px 4px;
+  vertical-align: middle;
+}
+
+.rt-name {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.rt-bar-wrap {
+  width: 100%;
+  padding: 0 10px;
+}
+
+.rt-bar-bg {
+  background: var(--bg2);
+  border-radius: 2px;
+  height: 6px;
+  overflow: hidden;
+}
+
+.rt-bar-fill {
+  height: 100%;
+  border-radius: 2px;
+  transition: width .6s ease;
+}
+
+.rt-count {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  color: var(--ink3);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.rt-dots {
+  display: flex;
+  gap: 3px;
+  flex-wrap: wrap;
+  padding: 0 6px;
+}
+
+.rt-dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  color: white;
+  font-family: 'DM Mono', monospace;
+  font-size: 7.5px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ── INST DONUT ── */
+.inst-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.inst-row {
+  display: grid;
+  grid-template-columns: 70px 1fr 28px;
+  align-items: center;
+  gap: 8px;
+}
+
+.inst-name {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  font-weight: 500;
+}
+
+.inst-bar-bg {
+  background: var(--bg2);
+  border-radius: 2px;
+  height: 8px;
+  overflow: hidden;
+}
+
+.inst-bar-fill {
+  height: 100%;
+  border-radius: 2px;
+}
+
+.inst-count {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  color: var(--ink3);
+  text-align: right;
+}
+
+/* ── THEME AREAS ── */
+.theme-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.theme-card {
+  background: var(--white);
+  border: 1px solid var(--rule);
+  border-radius: 5px;
+  padding: 10px;
+}
+
+.theme-icon {
+  font-size: 1.2rem;
+  margin-bottom: 4px;
+}
+
+.theme-label {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.3;
+}
+
+.theme-count {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  color: var(--ink3);
+  margin-top: 2px;
+}
+
+/* ── COLLABORATIONS ── */
+.collab-section {
+  margin-top: 24px;
+}
+
+.collab-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.collab-card {
+  background: var(--white);
+  border: 1px solid var(--rule);
+  border-radius: 5px;
+  padding: 10px 12px;
+  text-align: center;
+}
+
+.collab-inst {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  font-weight: 500;
+  margin-bottom: 4px;
+}
+
+.collab-bar {
+  height: 3px;
+  border-radius: 2px;
+  margin-bottom: 4px;
+}
+
+.collab-num {
+  font-family: 'DM Serif Display', serif;
+  font-size: 1.2rem;
+  font-style: italic;
+}
+
+.collab-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 8px;
+  color: var(--ink3);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+/* ── FOOTER ── */
+footer {
+  margin-top: 48px;
+  padding-top: 16px;
+  border-top: 1px solid var(--rule);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.footer-left {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  color: var(--ink3);
+}
+
+.footer-right {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  color: var(--ink3);
+}
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp {
+  from { opacity:0; transform:translateY(12px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+
+.card {
+  animation: fadeUp .35s ease both;
+}
+
+.card:nth-child(1)  { animation-delay: .05s }
+.card:nth-child(2)  { animation-delay: .08s }
+.card:nth-child(3)  { animation-delay: .11s }
+.card:nth-child(4)  { animation-delay: .14s }
+.card:nth-child(5)  { animation-delay: .17s }
+.card:nth-child(6)  { animation-delay: .20s }
+.card:nth-child(7)  { animation-delay: .23s }
+.card:nth-child(8)  { animation-delay: .26s }
+.card:nth-child(9)  { animation-delay: .29s }
+.card:nth-child(10) { animation-delay: .32s }
+.card:nth-child(11) { animation-delay: .35s }
+
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- MASTHEAD -->
+  <div class="masthead">
+    <div class="masthead-left">
+      <div class="eyebrow">FAPERGS · Edital 05/2025 · Resultado Final</div>
+      <h1>Redes de Pesquisa<br><span class="headline-em">CRIEC</span> — Rio Grande do Sul</h1>
+      <div class="masthead-sub">Centro de Referência Internacional em Estudos Relacionados às Mudanças Climáticas</div>
+    </div>
+    <div class="kpi-row">
+      <div class="kpi"><div class="kpi-num">11</div><div class="kpi-label">Redes Aprovadas</div></div>
+      <div class="kpi"><div class="kpi-num">5</div><div class="kpi-label">Inst. Executoras</div></div>
+      <div class="kpi"><div class="kpi-num">30+</div><div class="kpi-label">ICTs Parceiras</div></div>
+      <div class="kpi"><div class="kpi-num">9</div><div class="kpi-label">Regiões do RS</div></div>
+    </div>
+  </div>
+
+  <div class="main-grid">
+
+    <!-- LEFT: PROJECT CARDS -->
+    <div>
+      <div class="section-title">// Projetos Aprovados</div>
+      <div class="projects-list" id="projects-list"></div>
+    </div>
+
+    <!-- RIGHT: SIDEBAR -->
+    <div class="sidebar">
+
+      <!-- Institutions -->
+      <div>
+        <div class="section-title">// Instituições Executoras</div>
+        <div class="inst-list" id="inst-list"></div>
+      </div>
+
+      <!-- Regions -->
+      <div>
+        <div class="section-title">// Distribuição Regional</div>
+        <table class="region-table" id="region-table"></table>
+      </div>
+
+      <!-- Themes -->
+      <div>
+        <div class="section-title">// Eixos Temáticos</div>
+        <div class="theme-grid">
+          <div class="theme-card">
+            <div class="theme-icon">🌊</div>
+            <div class="theme-label">Eventos Extremos e Riscos</div>
+            <div class="theme-count">Redes 2, 6, 8, 11</div>
+          </div>
+          <div class="theme-card">
+            <div class="theme-icon">🌱</div>
+            <div class="theme-label">Agricultura e Biossistemas</div>
+            <div class="theme-count">Redes 5, 9, 10</div>
+          </div>
+          <div class="theme-card">
+            <div class="theme-icon">🏙️</div>
+            <div class="theme-label">Saúde Urbana e WaSH</div>
+            <div class="theme-count">Redes 1, 3, 7</div>
+          </div>
+          <div class="theme-card">
+            <div class="theme-icon">♻️</div>
+            <div class="theme-label">Carbono e Mitigação</div>
+            <div class="theme-count">Redes 4, 10</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ICT Collaborations -->
+      <div>
+        <div class="section-title">// ICTs mais Presentes</div>
+        <div class="collab-grid" id="collab-grid"></div>
+      </div>
+
+    </div>
+  </div>
+
+  <footer>
+    <div class="footer-left">Porto Alegre, 06 de novembro de 2025 · Odir Antônio Dellagostin (Dir.-presidente) · Rafael Roesler (Dir. Técnico-científico)</div>
+    <div class="footer-right">FAPERGS · Fundação de Amparo à Pesquisa do Estado do RS</div>
+  </footer>
+
+</div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────────────────
+const INST_COLORS = {
+  UFRGS:      '#1a4b8c',
+  UFPel:      '#1a7a4a',
+  FURG:       '#8c3a1a',
+  CNPUV:      '#7a5a10',
+  UNILASALLE: '#5a1a8c',
+};
+
+const REGION_COLORS = {
+  'Metropolitana':    '#1a4b8c',
+  'Central':          '#8c6a1a',
+  'Litoral':          '#1a7a7a',
+  'Vales':            '#6a3a8c',
+  'Fronteira Oeste':  '#8c3a1a',
+  'Campanha':         '#5a6a1a',
+  'Sul':              '#1a7a4a',
+  'Serra':            '#8c1a5a',
+  'Produção e Norte': '#1a5a8c',
+};
+
+const networks = [
+  {
+    id:1,
+    shortTitle:'ECOCLIM-RS',
+    fullTitle:'Rede de Monitoramento de Riscos Eco-Epidemiológicos em Ambientes Terrestres e Marinhos sob Variações Climáticas: Impactos em Saúde Única no RS',
+    proponente:'Ana Cláudia Franco',
+    exec:'UFRGS',
+    icts:['UFRGS','UFSM','UERGS','UNISINOS','SES/RS','GEMARS'],
+    regions:['Metropolitana','Central','Litoral'],
+  },
+  {
+    id:2,
+    shortTitle:'Previne Taquari-Antas',
+    fullTitle:'Ciência para redução de riscos a movimentos de massa, enxurradas e inundações na Bacia Hidrográfica do Taquari-Antas',
+    proponente:'Clódis de Oliveira Andrades Filho',
+    exec:'UFRGS',
+    icts:['UFRGS','UNIVATES','UNIPAMPA','UNISC','UERGS','UFCSPA'],
+    regions:['Metropolitana','Vales','Fronteira Oeste','Campanha'],
+  },
+  {
+    id:3,
+    shortTitle:'ClimaRes WaSH',
+    fullTitle:'Ações integradoras de Gestão, Governança e Soluções baseadas na Natureza para Água, Saneamento e Saúde no contexto da Resiliência Climática',
+    proponente:'Fernando Jorge Correa Magalhães Filho',
+    exec:'UFRGS',
+    icts:['UFRGS','IPH','UFSM','FURG'],
+    regions:['Metropolitana','Sul','Central'],
+  },
+  {
+    id:4,
+    shortTitle:'Centro de Carbono',
+    fullTitle:'Centro de Captura e Aproveitamento de Carbono para Respostas às Questões Climáticas',
+    proponente:'Francisco Paulo dos Santos',
+    exec:'UFRGS',
+    icts:['UFRGS','UFSM','FURG'],
+    regions:['Metropolitana','Sul','Central'],
+  },
+  {
+    id:5,
+    shortTitle:'Serra Gaúcha Resiliente',
+    fullTitle:'Soluções integradas para minimizar riscos e ampliar a sustentabilidade e resiliência de áreas de encosta da Serra Gaúcha frente a mudanças climáticas',
+    proponente:'George Wellington Bastos de Melo',
+    exec:'CNPUV',
+    icts:['EMBRAPA','CNPUV','CPCAT','CNPSA','CNPF','CNPT','CNPSo','CPPSUL','UFRGS','UFPel','IFRS','EMATER-RS','ULBRA','UCS'],
+    regions:['Metropolitana','Sul','Serra','Produção e Norte'],
+  },
+  {
+    id:6,
+    shortTitle:'Costa Vulnerável RS',
+    fullTitle:'Diagnóstico das áreas vulneráveis aos impactos de eventos extremos e mudanças climáticas na costa do Rio Grande do Sul',
+    proponente:'Jorge Arigony Neto',
+    exec:'FURG',
+    icts:['FURG','UFRGS','UERGS'],
+    regions:['Metropolitana','Sul'],
+  },
+  {
+    id:7,
+    shortTitle:'CRIEC Canoas-RS',
+    fullTitle:'Pesquisa, Inovação e Ações Socioambientais Integradas para a Adaptação às Mudanças Climáticas',
+    proponente:'Juliana da Silva',
+    exec:'UNILASALLE',
+    icts:['UNILASALLE','UFRGS','UCS'],
+    regions:['Metropolitana','Serra'],
+  },
+  {
+    id:8,
+    shortTitle:'Eventos Climáticos + IA',
+    fullTitle:'Eventos Climáticos e Desastres no RS: Caracterização e Predição com Inteligência Artificial',
+    proponente:'Marcia Cristina Bernardes Barbosa',
+    exec:'UFRGS',
+    icts:['UFRGS','UFPel','UFSM'],
+    regions:['Metropolitana','Central','Sul'],
+  },
+  {
+    id:9,
+    shortTitle:'Agricultura Sustentável',
+    fullTitle:'Agricultura sustentável em tempos de mudanças climáticas: soluções para a soja e o arroz',
+    proponente:'Marcia Maria A. N. Pinheiro Margis',
+    exec:'UFRGS',
+    icts:['UFRGS','UFPel','UFSM','IRGA'],
+    regions:['Metropolitana','Central','Sul'],
+  },
+  {
+    id:10,
+    shortTitle:'NUPEEC Pecuário',
+    fullTitle:'Plataforma de bioprodutos pecuários para mitigação de gases atuantes na mudança do clima',
+    proponente:'Marcio Nunes Corrêa',
+    exec:'UFPel',
+    icts:['UFPel','UNIPAMPA','UFRGS'],
+    regions:['Metropolitana','Sul','Fronteira Oeste','Campanha'],
+  },
+  {
+    id:11,
+    shortTitle:'Hub Sul — Eventos Extremos',
+    fullTitle:'Monitoramento, previsão e mapeamento de riscos de eventos extremos na região Sul do RS: hub de ciência e tecnologia para resiliência climática',
+    proponente:'Samuel Beskow',
+    exec:'UFPel',
+    icts:['UFRGS','UFPel','FURG'],
+    regions:['Metropolitana','Sul'],
+  },
+];
+
+// ── RENDER PROJECT CARDS ──────────────────────────────────────────────────
+const list = document.getElementById('projects-list');
+
+networks.forEach(n => {
+  const color = INST_COLORS[n.exec] || '#333';
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.style.borderLeftColor = color;
+
+  const regPills = n.regions.map(r => {
+    const rc = REGION_COLORS[r] || '#666';
+    return `<span class="reg-pill" style="color:${rc};border-color:${rc}55;background:${rc}10">${r}</span>`;
+  }).join('');
+
+  const ictTags = n.icts.map(i => `<span class="ict-tag">${i}</span>`).join('');
+
+  card.innerHTML = `
+    <div class="card-num">${n.id}</div>
+    <div class="card-body">
+      <div class="card-title">${n.shortTitle}</div>
+      <div class="card-full-title">${n.fullTitle}</div>
+      <div class="card-proponente">↳ ${n.proponente}</div>
+      <div class="card-meta">
+        ${regPills}
+      </div>
+      <div class="ict-list">${ictTags}</div>
+    </div>
+    <div class="card-exec">
+      <span class="inst-badge" style="background:${color}">${n.exec}</span>
+    </div>
+  `;
+  list.appendChild(card);
+});
+
+// ── INSTITUTION BARS ──────────────────────────────────────────────────────
+const instCount = {};
+networks.forEach(n => { instCount[n.exec] = (instCount[n.exec]||0)+1; });
+const maxInst = Math.max(...Object.values(instCount));
+
+const instListEl = document.getElementById('inst-list');
+Object.entries(instCount).sort((a,b)=>b[1]-a[1]).forEach(([name, count]) => {
+  const color = INST_COLORS[name] || '#333';
+  const row = document.createElement('div');
+  row.className = 'inst-row';
+  row.innerHTML = `
+    <div class="inst-name" style="color:${color}">${name}</div>
+    <div class="inst-bar-bg">
+      <div class="inst-bar-fill" style="width:${(count/maxInst)*100}%;background:${color}"></div>
+    </div>
+    <div class="inst-count">${count}</div>
+  `;
+  instListEl.appendChild(row);
+});
+
+// ── REGION TABLE ──────────────────────────────────────────────────────────
+const regMap = {};
+networks.forEach(n => {
+  n.regions.forEach(r => {
+    if(!regMap[r]) regMap[r]=[];
+    regMap[r].push(n);
+  });
+});
+
+const maxReg = Math.max(...Object.values(regMap).map(v=>v.length));
+const regTableEl = document.getElementById('region-table');
+
+Object.entries(regMap).sort((a,b)=>b[1].length-a[1].length).forEach(([rname, nodes]) => {
+  const color = REGION_COLORS[rname] || '#555';
+  const tr = document.createElement('tr');
+
+  const dots = nodes.map(n => {
+    const ic = INST_COLORS[n.exec]||'#555';
+    return `<div class="rt-dot" style="background:${ic}" title="${n.shortTitle}">${n.id}</div>`;
+  }).join('');
+
+  tr.innerHTML = `
+    <td class="rt-name"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${color};margin-right:6px"></span>${rname}</td>
+    <td class="rt-bar-wrap">
+      <div class="rt-bar-bg">
+        <div class="rt-bar-fill" style="width:${(nodes.length/maxReg)*100}%;background:${color}"></div>
+      </div>
+    </td>
+    <td><div style="display:flex;gap:3px;flex-wrap:wrap;justify-content:flex-end">${dots}</div></td>
+  `;
+  regTableEl.appendChild(tr);
+});
+
+// ── ICT COLLAB GRID ───────────────────────────────────────────────────────
+const ictCount = {};
+networks.forEach(n => {
+  n.icts.forEach(i => {
+    if(i !== n.exec) ictCount[i] = (ictCount[i]||0)+1;
+  });
+});
+
+const topICTs = Object.entries(ictCount).sort((a,b)=>b[1]-a[1]).slice(0,6);
+const collabGrid = document.getElementById('collab-grid');
+
+topICTs.forEach(([name, count]) => {
+  const color = INST_COLORS[name] || '#888';
+  const card = document.createElement('div');
+  card.className = 'collab-card';
+  card.innerHTML = `
+    <div class="collab-inst" style="color:${color}">${name}</div>
+    <div class="collab-bar" style="background:${color}"></div>
+    <div class="collab-num" style="color:${color}">${count}</div>
+    <div class="collab-label">aparições</div>
+  `;
+  collabGrid.appendChild(card);
+});
+</script>
+</body>
+</html>
